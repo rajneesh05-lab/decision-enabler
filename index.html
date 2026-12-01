@@ -79,18 +79,30 @@ button { cursor: pointer; }
 .muted { color: var(--muted); }
 .eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 
+/* more details + opt-in */
+details.morefacts { border: 1px dashed var(--line); border-radius: var(--radius); padding: 12px 16px; background: var(--surface-2); }
+details.morefacts > summary { cursor: pointer; font-weight: 600; color: var(--enabler); }
+details.morefacts[open] > summary { margin-bottom: 14px; }
+.optin { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 10px; max-width: 86ch; }
+.optin h3 { font-size: 17px; }
+.optin h3 .muted { font-weight: 500; font-size: 14px; }
+.optin > p { font-size: 14.5px; }
+.optchoice { display: flex; flex-wrap: wrap; gap: 8px 18px; font-weight: 600; font-size: 15px; }
+.optchoice label, .optcheck { display: inline-flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.optchoice input, .optcheck input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--enabler); flex: none; }
+.optform { display: grid; gap: 10px; }
+.optcheck { font-size: 14.5px; }
+
 /* top bar */
 .topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
 .topbar-in { max-width: 1140px; margin: 0 auto; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 18px; margin-right: auto; text-decoration: none; color: var(--ink); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 480px) { .topbar-in { flex-wrap: nowrap; gap: 8px; } .brand { font-size: 15.5px; gap: 8px; } .pillbtn { padding: 6px 11px; } .cursel { padding: 5px 6px; } }
-@media (max-width: 430px) { .brand .the { display: none; } }
+@media (max-width: 480px) { .topbar-in { flex-wrap: nowrap; gap: 8px; } .brand { font-size: 15.5px; gap: 8px; } .pillbtn { padding: 6px 11px; } }
 .brand svg { flex: none; }
 .pillbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 600; display: inline-flex; gap: 8px; align-items: center; }
 .pillbtn:hover { border-color: var(--ink); }
 .pillbtn .n { font-family: var(--mono); color: var(--muted); font-weight: 500; }
-.cursel { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 10px; font-size: 14px; font-weight: 600; }
 
 /* hero: two seats and a balance line */
 .hero { display: grid; gap: 22px; padding-top: 34px; }
@@ -477,7 +489,6 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
       <span><span class="the">The </span>Decision Enabler</span>
     </a>
     <button type="button" class="pillbtn" id="savedBtn" aria-expanded="false" aria-controls="savedSheet" aria-label="My saved decisions">Saved <span class="n" id="savedN">0</span></button>
-    <select id="cur" class="cursel" aria-label="Currency"></select>
   </div>
 </header>
 
@@ -497,7 +508,8 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
     </div>
     <div class="disclaim" role="note" aria-label="Please read">
       <p><b>A reference point, not the final word.</b> The Decision Enabler helps you think a decision through with numbers and research. It is not an absolute decision tool and does not decide for you. The call is yours to make, ideally with a licensed professional for money, legal or tax questions.</p>
-      <p><b>We do not store what you enter.</b> There is no account and nothing is sent to us. Your answers stay only in this browser on your own device, so your work is there next time. <button type="button" class="linkbtn" id="eraseBtn">Erase my answers from this device</button></p>
+      <p><b>Use it anonymously.</b> There is no account, and the numbers you enter are never sent to us. They stay only in this browser on your own device, so your work is there next time. <button type="button" class="linkbtn" id="eraseBtn">Erase my answers from this device</button></p>
+      <p><b>Who made this.</b> The Decision Enabler is made by an independent developer in the US, for US decisions. It is not a bank, lender or adviser, and no company pays to change its answers.</p>
     </div>
   </section>
 
@@ -551,6 +563,27 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
       <a class="secondary" href="#live" id="liveLink" hidden style="text-decoration:none;color:inherit">Get a live AI second opinion</a>
     </div>
     <div id="copyFallback" hidden></div>
+    <div class="optin" id="optin" hidden>
+      <h3>Want a person to follow up? <span class="muted">(optional)</span></h3>
+      <p class="muted">Everything here works without telling us who you are. If you would like a local expert to help with this decision, or updates about the app, leave your details. We receive only what you type in this box, plus your question and the call above. Your other numbers stay on your device.</p>
+      <div class="optchoice" role="radiogroup" aria-label="Contact choice">
+        <label><input type="radio" name="optin" id="optAnon" value="anon" checked> Stay anonymous</label>
+        <label><input type="radio" name="optin" id="optShare" value="share"> Share my details</label>
+      </div>
+      <form id="optForm" class="optform" hidden novalidate>
+        <div class="fgrid">
+          <div class="field"><label for="optName">Name</label><div class="inbox"><input id="optName" class="text" type="text" autocomplete="name" maxlength="100"></div><div class="hint"></div></div>
+          <div class="field"><label for="optEmail">Email</label><div class="inbox"><input id="optEmail" class="text" type="email" autocomplete="email" maxlength="200" required></div><div class="hint">Required.</div></div>
+          <div class="field"><label for="optPhone">Phone</label><div class="inbox"><input id="optPhone" class="text" type="tel" autocomplete="tel" maxlength="40"></div><div class="hint">Optional.</div></div>
+          <div class="field"><label for="optZip">ZIP code</label><div class="inbox"><input id="optZip" class="text" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5"></div><div class="hint">Optional. Helps us find someone local.</div></div>
+        </div>
+        <label class="optcheck"><input type="checkbox" id="optExpert"> Connect me with a local expert for this decision (a lender, agent or adviser)</label>
+        <label class="optcheck"><input type="checkbox" id="optUpdates"> Send me updates about The Decision Enabler</label>
+        <label class="optcheck"><input type="checkbox" id="optConsent"> I agree to be contacted about what I ticked. My details are shared only with the expert I asked for, and I can ask for them to be deleted at any time.</label>
+        <div class="actions"><button type="submit" class="primary" id="optSend">Send my details</button></div>
+      </form>
+      <p class="muted" id="optStatus" role="status" aria-live="polite"></p>
+    </div>
   </section>
 
   <section class="step" id="live" aria-labelledby="h-live" hidden>
@@ -561,7 +594,8 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
   <footer class="foot">
     <p><b>A reference point only.</b> The Decision Enabler is not an absolute decision tool, and it is not financial, legal, tax or medical advice. Rules, rates and prices change and differ by place; check with a licensed professional before you act.</p>
     <p id="factsDate"></p>
-    <p>Privacy: we do not store anything you enter, and there is no account. Your answers stay only in this browser on your device (erase them any time with the button at the top), and the built-in agents run entirely in your browser. When you pick an address, a city or a car, only that pick is sent to the public service that looks it up (OpenStreetMap, FEMA or NHTSA). Nothing is sent to us, and nothing else is sent unless you press the live AI button and agree.</p>
+    <p>Privacy: you can use everything anonymously, with no account. The numbers you enter stay only in this browser on your device (erase them any time with the button at the top), and the built-in agents run entirely in your browser. When you pick an address, a city or a car, only that pick is sent to the public service that looks it up (OpenStreetMap, FEMA or NHTSA). We receive contact details only if you choose "Share my details" and agree, and the live AI agents get your case only if you press the live AI button and agree.</p>
+    <p>Who made this: an independent developer in the US. The Decision Enabler covers US decisions only, in US dollars.</p>
   </footer>
 </div>
 
@@ -663,7 +697,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
   else { root.DE = root.DE || {}; root.DE.FACTS = F; root.DE.FACTS_CHECKED = FACTS_CHECKED; }
 })(typeof window !== 'undefined' ? window : this);
 </script>
-<script>/* Places for the city boxes: "City, State" for the US and "City, State, India" for India.
+<script>/* Places for the city boxes: "City, State" for the US. The app covers the US only.
    Free text still works for anywhere not listed. ASCII-only. */
 (function (root) {
   'use strict';
@@ -720,35 +754,8 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
     'Wisconsin': 'Milwaukee|Madison|Green Bay|Kenosha|Racine|Appleton|Waukesha|Eau Claire|Oshkosh|La Crosse|Brookfield',
     'Wyoming': 'Cheyenne|Casper|Laramie|Gillette|Jackson'
   };
-  var INDIA = {
-    'Maharashtra': 'Mumbai|Pune|Nagpur|Nashik|Thane|Navi Mumbai|Chhatrapati Sambhajinagar|Solapur|Kolhapur',
-    'Karnataka': 'Bengaluru|Mysuru|Mangaluru|Hubballi|Belagavi',
-    'Tamil Nadu': 'Chennai|Coimbatore|Madurai|Tiruchirappalli|Salem|Tirunelveli|Vellore',
-    'Telangana': 'Hyderabad|Warangal',
-    'Andhra Pradesh': 'Visakhapatnam|Vijayawada|Guntur|Tirupati|Nellore',
-    'Kerala': 'Kochi|Thiruvananthapuram|Kozhikode|Thrissur',
-    'Delhi': 'New Delhi|Delhi',
-    'Haryana': 'Gurugram|Faridabad|Panipat',
-    'Uttar Pradesh': 'Noida|Lucknow|Kanpur|Ghaziabad|Agra|Varanasi|Prayagraj|Meerut',
-    'Gujarat': 'Ahmedabad|Surat|Vadodara|Rajkot|Gandhinagar',
-    'Rajasthan': 'Jaipur|Jodhpur|Udaipur|Kota|Ajmer',
-    'West Bengal': 'Kolkata|Howrah|Siliguri|Durgapur',
-    'Madhya Pradesh': 'Indore|Bhopal|Gwalior|Jabalpur',
-    'Punjab': 'Ludhiana|Amritsar|Jalandhar|Mohali',
-    'Chandigarh': 'Chandigarh',
-    'Bihar': 'Patna|Gaya',
-    'Odisha': 'Bhubaneswar|Cuttack',
-    'Jharkhand': 'Ranchi|Jamshedpur',
-    'Goa': 'Panaji|Margao',
-    'Assam': 'Guwahati',
-    'Uttarakhand': 'Dehradun',
-    'Chhattisgarh': 'Raipur',
-    'Himachal Pradesh': 'Shimla',
-    'Jammu and Kashmir': 'Srinagar|Jammu'
-  };
   var list = [];
   Object.keys(US).forEach(function (st) { US[st].split('|').forEach(function (c) { list.push(c + ', ' + st); }); });
-  Object.keys(INDIA).forEach(function (st) { INDIA[st].split('|').forEach(function (c) { list.push(c + ', ' + st + ', India'); }); });
   if (typeof module !== 'undefined' && module.exports) module.exports = list;
   else { root.DE = root.DE || {}; root.DE.PLACES = list; }
 })(typeof window !== 'undefined' ? window : this);
@@ -783,14 +790,12 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
     target: { lo: 5.9, mid: 6.6, hi: 7.3, by: 'About 90% stocks for a 2050 fund: Vanguard ranges point to about 5.9%, J.P. Morgan to about 7.3%.', f: 'fcStocks' },
     gold: { lo: 5.5, mid: 5.5, hi: 5.5, by: 'J.P. Morgan 5.5% (gold, unchanged from last year). Vanguard gives no gold figure.', f: 'fcGold' },
     reit: { lo: 4.8, mid: 6.6, hi: 8.1, by: 'No current public REIT forecast in our pack. REITs are stocks, so we use the US stock range; J.P. Morgan expects 8.1% from private core real estate.', f: 'fcStocks' },
-    cash: { lo: 2.8, mid: 3.8, hi: 4.4, by: 'Our estimate: today\'s 4.0% to 4.4% savings rates, drifting down if the Fed cuts. Cash rates follow the Fed, not a forecast.', f: 'hysa' },
-    india: { lo: 8.0, mid: 10.5, hi: 12.0, by: 'J.P. Morgan expects 7.1% a year in dollars from emerging markets; the rupee has lost about 3.4% a year against the dollar over 10 years, so about 10.5% in rupees. The Nifty 50 did 11.1% a year over 15 years.', f: 'fcIntl' },
-    goldInr: { lo: 7.0, mid: 8.9, hi: 10.0, by: 'J.P. Morgan 5.5% for gold in dollars, plus the rupee\'s 10-year slide of about 3.4% a year.', f: 'fcGold' }
+    cash: { lo: 2.8, mid: 3.8, hi: 4.4, by: 'Our estimate: today\'s 4.0% to 4.4% savings rates, drifting down if the Fed cuts. Cash rates follow the Fed, not a forecast.', f: 'hysa' }
   };
 
   var GROUPS = [
     ['cash', 'Cash and savings'], ['bonds', 'Bonds'], ['core', 'Stock index funds'], ['focus', 'Focused stock funds'],
-    ['mix', 'One-fund mixes'], ['real', 'Gold and real estate'], ['crypto', 'Crypto'], ['india', 'India']
+    ['mix', 'One-fund mixes'], ['real', 'Gold and real estate'], ['crypto', 'Crypto']
   ];
 
   // kind: cash | bonds | index | stock | crypto | reit | gold | mix  (drives the agents' arguments)
@@ -855,18 +860,6 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
     { id: 'btc', g: 'crypto', kind: 'crypto', name: 'Bitcoin', ex: 'IBIT, FBTC (ETFs) or a crypto exchange', fee: '0.25% (ETFs)', risk: 5,
       what: 'A digital currency with a fixed supply. No earnings or income; the price is set only by demand.', now: 'Down about 29% so far in 2026; fell 76% in 2018 and 64% in 2022.',
       h: 'BTC-USD', hl: 'Bitcoin price in dollars', lr: null, fc: { lo: -20, mid: 0, hi: 20, by: 'No credible long-term forecast exists. The middle line assumes no gain; the shaded range shows its past swings.', f: 'crypto' }, sd: 70, liquid: 'Any time' },
-    { id: 'nifty', g: 'india', kind: 'index', cur: 'INR', name: 'Nifty 50 index fund (India)', ex: 'UTI, HDFC, ICICI Nifty 50 index funds; NIFTYBEES', fee: 'About 0.05% to 0.30%', risk: 4,
-      what: 'India\'s 50 largest companies in one fund. Returns shown in rupees.', now: 'Down about 2% so far in 2026.',
-      h: 'NIFTYBEES.NS', hl: 'Nippon India ETF Nifty 50 BeES (NIFTYBEES), in rupees', lr: null, fc: FC.india, sd: 18, liquid: 'Any trading day' },
-    { id: 'goldin', g: 'india', kind: 'gold', cur: 'INR', name: 'Gold in rupees (gold ETF or fund)', ex: 'GOLDBEES and other gold ETFs', fee: 'About 0.5% to 0.8%', risk: 4,
-      what: 'Gold priced in rupees. A falling rupee adds to the return.', now: 'Rose about 71% in rupees in 2025.',
-      h: 'GOLD-INR', hl: 'Gold price in rupees (GLD at the USD/INR rate)', lr: null, fc: FC.goldInr, sd: 18, liquid: 'Any trading day' },
-    { id: 'ppf', g: 'india', kind: 'cash', cur: 'INR', name: 'Public Provident Fund (PPF)', ex: 'Post office or bank PPF account', fee: 'None', risk: 1,
-      what: 'Government savings scheme. Tax-free interest; up to Rs 1.5 lakh a year; locked for 15 years (some withdrawals from year 7).', now: '7.1% a year (Oct-Dec 2026), unchanged since April 2020.',
-      h: null, hl: '', lr: null, fc: { lo: 6.5, mid: 7.1, hi: 7.6, by: 'Set by the government each quarter: 7.1% since April 2020. It was 7.9% before that.', f: 'ppf' }, sd: 0.4, liquid: 'Locked 15 years', fixed: true },
-    { id: 'fd', g: 'india', kind: 'cash', cur: 'INR', name: 'Bank fixed deposit (FD)', ex: 'SBI and other banks', fee: 'None (interest is taxed)', risk: 1,
-      what: 'A fixed rate for a fixed term at a bank. Interest is taxable at your slab rate.', now: 'SBI pays 6.05% to 6.45% for most terms of 1 to 10 years (Nov 2026).',
-      h: null, hl: '', lr: null, fc: { lo: 5.5, mid: 6.25, hi: 6.45, by: 'Fixed when you open it: SBI pays 6.05% (5 to 10 years) to 6.45% (444 days) in Nov 2026.', f: 'fdRates' }, sd: 0.4, liquid: 'Locked for the term', fixed: true }
   ];
   var BY = {}; LIST.forEach(function (x) { BY[x.id] = x; });
 
@@ -958,11 +951,6 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
   // ---------------------------------------------------------------- formatting
   var CURRENCIES = {
     USD: { sym: '$', name: 'US dollar', loc: 'en-US' },
-    INR: { sym: String.fromCharCode(8377), name: 'Indian rupee', loc: 'en-IN' },
-    GBP: { sym: String.fromCharCode(163), name: 'British pound', loc: 'en-GB' },
-    EUR: { sym: String.fromCharCode(8364), name: 'Euro', loc: 'en-IE' },
-    CAD: { sym: 'C$', name: 'Canadian dollar', loc: 'en-CA' },
-    AUD: { sym: 'A$', name: 'Australian dollar', loc: 'en-AU' }
   };
   var cur = 'USD';
   function setCurrency(c) { if (CURRENCIES[c]) cur = c; }
@@ -1735,7 +1723,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
   }
   function nameL(x) { var n = x.name; return /^[A-Z][a-z]/.test(n) && !/^(US|Bitcoin|Nifty|Public|Gold in)/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : n; }
   var INVEST = {
-    id: 'invest', name: 'Invest money', blurb: 'Compare 24 funds and savings options, with real history and forecasts.',
+    id: 'invest', name: 'Invest money', blurb: 'Compare 20 funds and savings options, with real history and forecasts.',
     question: function (v) { var x = FUNDS.BY[v.asset] || FUNDS.BY.sp500; return 'Should I put ' + money(v.amount) + (v.monthly > 0 ? ' and ' + money(v.monthly) + ' a month' : '') + ' into ' + (/^(US|Bitcoin|Shares|Gold in)/.test(x.name) ? nameL(x) : /^Public/.test(x.name) ? 'the ' + x.name : (/^[AEIOU]/.test(x.name) ? 'an ' : 'a ') + nameL(x)) + '?'; },
     topics: { safety: 'Your foundation', time: 'Time frame', return: 'Expected growth', risk: 'Risk and falls', you: 'You and a crash' },
     groups: [
@@ -1833,7 +1821,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
       return ['Use a low-cost fund (yearly fee under 0.10% where one exists) inside a tax-advantaged account if you can.',
         'If a lump sum makes you nervous, invest it in equal parts over a few months.',
         'Write down today what you will do if it drops 30%, and keep the note.',
-        'Check fees and that the platform is regulated (SIPC in the US, SEBI-registered in India).'];
+        'Check fees and that the platform is regulated (SIPC-covered brokerage).'];
     },
     numbers: function (v, m) {
       var x = m.x;
@@ -2747,7 +2735,7 @@ window.DE_PRESETS = [];</script>
   var S = {
     cat: 'home',
     all: draft.all || {},          // per category: { values, touched, notes }
-    cur: draft.cur || 'USD',
+    cur: 'USD',                    // the app covers the US only
     result: null,
     playTimer: null,
     live: { kind: null, checked: false, running: false, ctrl: null, turns: [], stamp: null, forKey: null }
@@ -2767,7 +2755,7 @@ window.DE_PRESETS = [];</script>
         var old = { index: 'sp500', bonds: 'bond', crypto: 'btc' }[s.values[f.id]];
         s.values[f.id] = old || d[f.id]; if (!old) delete s.touched[f.id];
       }
-      if (f.type === 'funds' && !Array.isArray(s.values[f.id])) s.values[f.id] = d[f.id];
+      if (f.type === 'funds') s.values[f.id] = Array.isArray(s.values[f.id]) ? s.values[f.id].filter(function (id) { return DE.FUNDS.BY[id]; }) : d[f.id];
     });
     return s;
   }
@@ -2775,15 +2763,6 @@ window.DE_PRESETS = [];</script>
   function saveDraft() { clearTimeout(saveDraftT); saveDraftT = setTimeout(function () { LS.set('de-draft-v1', { all: S.all, cur: S.cur, cat: S.cat }); }, 300); }
 
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2600); }
-
-  // ------------------------------------------------------------ currency
-  function renderCurrency() {
-    var sel = $('cur'); sel.replaceChildren();
-    Object.keys(DE.CURRENCIES).forEach(function (k) {
-      var o = el('option', null, DE.CURRENCIES[k].sym + ' ' + k); o.value = k; if (k === S.cur) o.selected = true; sel.append(o);
-    });
-    sel.onchange = function () { S.cur = sel.value; DE.setCurrency(S.cur); saveDraft(); renderForm(); update(false); };
-  }
 
   // ------------------------------------------------------------ picker
   function renderPicker() {
@@ -2840,22 +2819,41 @@ window.DE_PRESETS = [];</script>
     if (f.unit) return { post: f.unit };
     return {};
   }
+  // The few boxes that move the answer most. Everything else waits under "More details" with its example value.
+  var MAIN = {
+    home: ['price', 'down', 'addr', 'income', 'rent', 'stay'],
+    car: ['newPick', 'carPrice', 'down', 'income', 'savings'],
+    college: ['mode', 'nameA', 'costA', 'grantsA', 'nameB', 'costB', 'grantsB', 'famInc'],
+    move: ['from', 'to', 'household', 'incomeNow', 'incomeNew', 'savings'],
+    invest: ['amount', 'monthly', 'horizon', 'asset'],
+    custom: ['what', 'pros', 'cons', 'oneTime', 'monthly', 'gut']
+  };
   function renderForm() {
-    var form = $('form'), cat = DE.BY_ID[S.cat], s = slot(S.cat), byId = {}; form.replaceChildren();
+    var form = $('form'), cat = DE.BY_ID[S.cat], s = slot(S.cat), byId = {}, main = MAIN[S.cat]; form.replaceChildren();
     DE.fieldsOf(cat).forEach(function (f) { byId[f.id] = f; });
+    var more = el('details', 'morefacts'), moreIn = el('div', 'groups'), hidden = 0;
+    more.open = !!S.moreOpen;
+    more.addEventListener('toggle', function () { S.moreOpen = more.open; });
     cat.groups.forEach(function (g) {
       if (g.showIf && !g.showIf(s.values)) return;
-      var fs = el('fieldset', 'grp' + (g.wide ? ' wide' : '')); fs.append(el('legend', null, g.t));
-      var grid = el('div', 'fgrid');
-      g.f.forEach(function (f) {
-        if (f.adv) return;   // research assumptions live in the box under the field that lists them
-        if (f.type === 'data' || f.type === 'funds') return;   // filled in by lookups, or shown inside another widget
-        grid.append(fieldEl(f, s));
-        if (f.assume) grid.append(assumeEl(f.assume.map(function (id) { return byId[id]; }), s));
+      [true, false].forEach(function (isMain) {
+        var fs = el('fieldset', 'grp' + (g.wide ? ' wide' : '')), grid = el('div', 'fgrid'), n = 0;
+        fs.append(el('legend', null, g.t));
+        g.f.forEach(function (f) {
+          if (f.adv) return;   // research assumptions live in the box under the field that lists them
+          if (f.type === 'data' || f.type === 'funds') return;   // filled in by lookups, or shown inside another widget
+          if ((!main || main.indexOf(f.id) >= 0) === isMain) { grid.append(fieldEl(f, s)); n++; if (!isMain) hidden++; }
+          if (f.assume && isMain === !main) { grid.append(assumeEl(f.assume.map(function (id) { return byId[id]; }), s)); n++; }
+        });
+        if (!n) return;
+        fs.append(grid);
+        (isMain ? form : moreIn).append(fs);
       });
-      fs.append(grid);
-      form.append(fs);
     });
+    if (hidden) {
+      more.append(el('summary', null, 'More details (' + hidden + ' more boxes, optional). Each starts with a typical value; change any to sharpen the answer.'), moreIn);
+      form.append(more);
+    }
     $('notes').value = s.notes || '';
     renderNotice();
   }
@@ -3041,7 +3039,6 @@ window.DE_PRESETS = [];</script>
     });
     var sum = el('p', 'shelf-sum'); sum.append(el('b', null, 'Your pick: '), document.createTextNode(cur.name + '. '));
     sum.append(document.createTextNode(cmp.length ? 'Comparing with: ' + cmp.map(function (id) { return FU.BY[id] ? FU.BY[id].name : id; }).join(', ') + '.' : 'Tick "Compare" on up to 4 others.'));
-    if (cur.cur === 'INR' && S.cur !== 'INR') sum.append(el('span', 'muted', ' Returns for this one are in rupees; you can switch the currency at the top.'));
     wrap.append(chips, grid, sum);
     return wrap;
   }
@@ -3130,7 +3127,6 @@ window.DE_PRESETS = [];</script>
   // ------------------------------------------------------------ the two cities (Move)
   function movePlace(fieldId, value) {
     var cat = S.cat, key = fieldId === 'from' ? 'areaFrom' : 'areaTo', s = slot(cat);
-    if (/, India$/.test(value)) { s.values[key] = { label: value }; update(false); return; }
     LOOK.geo(value, 1).then(function (gs) {
       var g = gs[0]; if (!g || !g.state) return;
       return LOOK.areaData(g).then(function (d) {
@@ -3349,18 +3345,22 @@ window.DE_PRESETS = [];</script>
     var tr = el('div', 'track'); tr.append(el('div', 'mid'));
     var k = el('div', 'knob'); k.style.left = (50 - score / 2) + '%'; tr.append(k);
     tr.setAttribute('role', 'img');
-    tr.setAttribute('aria-label', 'Balance: ' + (score > 0 ? 'leans for by ' + score : score < 0 ? 'leans against by ' + (-score) : 'even') + ' on a scale of 100');
+    tr.setAttribute('aria-label', 'Balance: ' + leanPlain(score, ends));
     var en = el('div', 'ends'); en.append(el('span', 'f', ends[0]), el('span', 'a', ends[1]));
     var rd = el('div', 'read');
     if (label) rd.textContent = label; else leanText(rd, score, ends);
     box.append(en, tr, rd);
     return k;
   }
+  // score runs -100 (all against) to +100 (all for); say it in words people use
+  function leanWord(score) { var a = Math.abs(score); return a === 0 ? 'about even' : a < 25 ? 'slightly' : a < 50 ? 'clearly' : 'strongly'; }
+  function leanSide(score, ends) { var named = ends[0] !== 'For'; return score > 0 ? (named ? 'toward ' + ends[0] : 'for') : (named ? 'toward ' + ends[1] : 'against'); }
+  function leanPlain(score, ends) { var w = leanWord(score); return w === 'about even' ? 'About even' : 'Leans ' + w + ' ' + leanSide(score, ends); }
   function leanText(node, score, ends) {
     node.replaceChildren();
-    if (score === 0) { node.append(el('b', null, 'Even')); return; }
-    var named = ends[0] !== 'For';
-    node.append(document.createTextNode('Leans ' + (named ? 'toward ' : '')), el('b', null, score > 0 ? (named ? ends[0] : 'for') : (named ? ends[1] : 'against')), document.createTextNode(' by ' + Math.abs(score) + ' of 100'));
+    var w = leanWord(score);
+    if (w === 'about even') { node.append(el('b', null, 'About even')); return; }
+    node.append(document.createTextNode('Leans ' + w + ' '), el('b', null, leanSide(score, ends)));
   }
 
   // ------------------------------------------------------------ results
@@ -3619,7 +3619,6 @@ window.DE_PRESETS = [];</script>
       var btns = el('div'); btns.style.display = 'flex'; btns.style.gap = '6px';
       var open = el('button', 'chip', 'Open'); open.type = 'button';
       open.addEventListener('click', function () {
-        S.cur = it.cur || S.cur; DE.setCurrency(S.cur); renderCurrency();
         var s = slot(it.cat); s.values = Object.assign(DE.defaults(DE.BY_ID[it.cat]), it.values); s.notes = it.notes || '';
         closeSheet(); selectCat(it.cat, true);
       });
@@ -3819,10 +3818,40 @@ window.DE_PRESETS = [];</script>
     next();
   }
 
+  // ------------------------------------------------------------ opt-in contact details
+  // Anonymous by default. Only when someone ticks "Share my details" and agrees do we send
+  // what they typed in this box plus the question and the call - never their other numbers.
+  function initOptin() {
+    var box = $('optin'), base = String(CFG.aiEndpoint || '').replace(/\/+$/, '');
+    if (!base) return;   // needs the server (worker/) to receive the details
+    box.hidden = false;
+    var form = $('optForm'), st = $('optStatus');
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="optin"]'), function (r) {
+      r.addEventListener('change', function () { form.hidden = !$('optShare').checked; });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = function (id) { return $(id).value.trim(); };
+      var data = { name: v('optName'), email: v('optEmail'), phone: v('optPhone'), zip: v('optZip'),
+        expert: $('optExpert').checked, updates: $('optUpdates').checked, consent: $('optConsent').checked,
+        cat: S.cat, question: S.result ? S.result.question : '', call: S.result ? S.result.verdictText.word : '' };
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) { st.textContent = 'Please enter a valid email.'; $('optEmail').focus(); return; }
+      if (data.zip && !/^\d{5}$/.test(data.zip)) { st.textContent = 'ZIP code should be 5 digits.'; $('optZip').focus(); return; }
+      if (!data.expert && !data.updates) { st.textContent = 'Tick what you would like from us.'; return; }
+      if (!data.consent) { st.textContent = 'Please tick the box to agree to be contacted.'; $('optConsent').focus(); return; }
+      var btn = $('optSend'); btn.disabled = true; st.textContent = 'Sending...';
+      fetch(base + '/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (res) { return res.text().then(function (t) { if (!res.ok) throw new Error(t); }); })
+        .then(function () { form.reset(); form.hidden = true; $('optAnon').checked = true; st.textContent = 'Thanks. We have your details and will be in touch.'; })
+        .catch(function (err) { st.textContent = (err && err.message) || 'Could not send right now. Please try again.'; })
+        .then(function () { btn.disabled = false; });
+    });
+  }
+
   // ------------------------------------------------------------ boot
   function boot() {
+    initOptin();
     var fd = $('factsDate'); fd.textContent = 'Research checked ' + DE.FACTS_CHECKED + ' (US national figures unless a source says otherwise). Use your local numbers where you have them.';
-    renderCurrency();
     var h = (location.hash || '').slice(1);
     S.cat = DE.BY_ID[h] ? h : (draft.cat && DE.BY_ID[draft.cat] ? draft.cat : 'home');
     slot(S.cat);
@@ -3872,6 +3901,6 @@ window.DE_PRESETS = [];</script>
 </script>
 
 <script>if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
-<!-- build 43a4e467b8 -->
+<!-- build d69100d0bd -->
 </body>
 </html>
