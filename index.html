@@ -483,6 +483,22 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
 .shelf-sum { font-size: 14px; }
 /* car picker */
 .carpick { display: grid; gap: 8px; padding-bottom: 14px; }
+.field.finder { grid-template-rows: none; grid-row: auto; display: grid; gap: 8px; padding-bottom: 14px; }
+.finder-note { margin: 0; font-size: 14px; line-height: 1.5; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.finder-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.fsel { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); }
+.fsel select { font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; min-width: 0; }
+.finder-out > p { margin: 4px 0; font-size: 13.5px; }
+.finder-list { list-style: decimal; margin: 6px 0 0; padding-left: 22px; display: grid; gap: 10px; }
+.finder-list li { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
+.finder-list li::marker { font-weight: 700; color: var(--muted); }
+.fc-head a { font-weight: 700; color: var(--ink); }
+.fc-head span { font-size: 13px; }
+.fc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px 12px; margin: 8px 0; }
+.fc-stats small { display: block; color: var(--muted); font-size: 11.5px; }
+.fc-stats b { font-size: 14.5px; }
+.fc-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.primary.small, .secondary.small { padding: 7px 14px; font-size: 13.5px; }
 .carrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
 .csel { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); font-weight: 600; min-width: 0; flex: 1 1 140px; }
 .csel select { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: var(--surface); color: var(--ink); font-size: 15px; width: 100%; }
@@ -1204,7 +1220,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
     return B;
   }
   var HOME = {
-    id: 'home', name: 'Buy a home', blurb: 'Buy now, or keep renting and investing the difference?',
+    id: 'home', name: 'Buy a home', blurb: 'Can you afford this home on your income, and is it a good buy for you?',
     question: function (v) { return 'Should I buy a ' + money(v.price) + ' home?'; },
     topics: { cost: 'Cost over your time frame', afford: 'Monthly budget', cash: 'Cash and safety net', market: 'Rates and the market', life: 'Your plans' },
     groups: [
@@ -1224,8 +1240,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
       { t: 'Your money', f: [
         { id: 'income', l: 'Household income before tax, per month', type: 'money', def: 7500, step: 100 },
         { id: 'debts', l: 'Other debt payments per month', type: 'money', def: 400, step: 25, h: 'Car, student loans, card minimums.' },
-        { id: 'savings', l: 'Savings left after you buy', type: 'money', def: 12000, step: 500, src: 'emergency', h: 'What stays in the bank once the down payment and closing costs are paid.' },
-        { id: 'rent', l: 'Rent for a similar home, per month', type: 'money', def: 1800, step: 25, src: 'rent', h: 'US median rent: $1,388 (Sep 2026). Use the rent of a home like this one.' }
+        { id: 'savings', l: 'Savings left after you buy', type: 'money', def: 12000, step: 500, src: 'emergency', h: 'What stays in the bank once the down payment and closing costs are paid.' }
       ] },
       { t: 'Running costs', f: [
         { id: 'taxPct', l: 'Property tax per year', type: 'pct', def: 1.0, step: 0.05, src: 'propTax', h: 'As a share of the price. Look up your county rate.' },
@@ -1234,13 +1249,19 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
         { id: 'maintPct', sl: 'Upkeep and repairs cost {v} of the home value a year', l: 'Upkeep per year', type: 'pct', def: 1.5, step: 0.1, src: 'upkeep', adv: true, h: '1% to 4% of the home value a year.' }
       ] },
       { t: 'Your plans', f: [
-        { id: 'stay', l: 'How long do you expect to live there?', type: 'select', num: true, def: 8, options: [['2', '1 to 2 years'], ['4', '3 to 4 years'], ['6', '5 to 6 years'], ['8', '7 to 9 years'], ['12', '10 to 14 years'], ['20', '15 to 24 years'], ['30', 'Long term, no plans to sell']], assume: ['growth', 'rentGrowth', 'invest', 'sellPct', 'closingPct', 'pmiPct', 'maintPct'] },
+        { id: 'stay', l: 'How long do you expect to live there?', type: 'select', num: true, def: 8, options: [['2', '1 to 2 years'], ['4', '3 to 4 years'], ['6', '5 to 6 years'], ['8', '7 to 9 years'], ['12', '10 to 14 years'], ['20', '15 to 24 years'], ['30', 'Long term, no plans to sell']], assume: ['growth', 'sellPct', 'closingPct', 'pmiPct', 'maintPct'] },
         { id: 'job', l: 'How steady is your income?', type: 'select', def: 'normal', options: [['stable', 'Very steady'], ['normal', 'Normal'], ['shaky', 'Could change soon']] },
         { id: 'matters', l: 'How much does owning matter to you?', type: 'select', def: 'some', options: [['much', 'A lot'], ['some', 'Somewhat'], ['little', 'Not much']] },
         { id: 'growth', sl: 'Home values grow {v} a year', l: 'Home values grow each year by', type: 'pct', def: 2, step: 0.25, src: 'medianHome', adv: true, h: 'US prices rose 0.4% in the last year; the long-run average is higher. 2% is a middle estimate.' },
-        { id: 'rentGrowth', sl: 'Rents grow {v} a year', l: 'Rents grow each year by', type: 'pct', def: 2, step: 0.25, src: 'rent', adv: true, h: 'US rents fell 0.4% in the last year; over time they track inflation.' },
-        { id: 'invest', sl: 'Money you do not put into the home earns {v} a year', l: 'Money you do not put into the home earns', type: 'pct', def: 5, step: 0.25, src: 'vanguard', adv: true, h: 'Savings accounts pay about 4.2%; Vanguard expects 4.8% to 6.8% a year from US stocks.' },
         { id: 'sellPct', sl: 'Selling the home later costs {v} of the price', l: 'Selling the home later costs', type: 'pct', def: 7, step: 0.5, src: 'sellCost', adv: true, h: 'Agent fees, transfer taxes and repairs: 6% to 10% of the price.' }
+      ] },
+      { t: 'Compare with renting (optional)', f: [
+        { id: 'cmpRent', l: 'Also compare with renting a similar home', type: 'check', def: false, rerender: true, h: 'Leave this off to judge the home on your income alone. Tick it to see whether renting and investing the difference would leave you better off.' }
+      ] },
+      { t: 'Renting instead', showIf: function (v) { return !!v.cmpRent; }, f: [
+        { id: 'rent', l: 'Rent for a similar home, per month', type: 'money', def: 1800, step: 25, src: 'rent', h: 'US median rent: $1,388 (Sep 2026). Use the rent of a home like this one.', assume: ['rentGrowth', 'invest'] },
+        { id: 'rentGrowth', sl: 'Rents grow {v} a year', l: 'Rents grow each year by', type: 'pct', def: 2, step: 0.25, src: 'rent', adv: true, h: 'US rents fell 0.4% in the last year; over time they track inflation.' },
+        { id: 'invest', sl: 'Money you do not put into the home earns {v} a year', l: 'Money you do not put into the home earns', type: 'pct', def: 5, step: 0.25, src: 'vanguard', adv: true, h: 'Savings accounts pay about 4.2%; Vanguard expects 4.8% to 6.8% a year from US stocks.' }
       ] }
     ],
     linked: homeLinked,
@@ -1250,13 +1271,15 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
       var out = [];
       var stay = m.stay;
       // ---- for
-      if (m.be !== null && m.be <= stay) out.push(P('for', 'cost', m.advStay > m.price * 0.05 ? 5 : 4, 'Buying wins over your time frame', 'If you stay ' + stayWords(stay) + ', buying ends about ' + money(m.advStay) + ' ahead of renting and investing the difference. It pulls ahead in year ' + m.be + '.', 'rate30'));
-      else if (m.be !== null) out.push(P('for', 'cost', 2, 'Buying wins if you stay longer', 'On these numbers buying pulls ahead in year ' + m.be + '. If your plans stretch that far, the math turns your way.', 'sellCost'));
+      var R = !!v.cmpRent;
+      if (R && m.be !== null && m.be <= stay) out.push(P('for', 'cost', m.advStay > m.price * 0.05 ? 5 : 4, 'Buying wins over your time frame', 'If you stay ' + stayWords(stay) + ', buying ends about ' + money(m.advStay) + ' ahead of renting and investing the difference. It pulls ahead in year ' + m.be + '.', 'rate30'));
+      else if (R && m.be !== null) out.push(P('for', 'cost', 2, 'Buying wins if you stay longer', 'On these numbers buying pulls ahead in year ' + m.be + '. If your plans stretch that far, the math turns your way.', 'sellCost'));
       if (m.saleStay > 0) out.push(P('for', 'cost', 2, 'You build something you own', 'After ' + yrs(stay) + ' you would walk away with about ' + money(m.saleStay) + ' from a sale, after paying off the loan and selling costs.', 'sellCost'));
-      if (m.allIn <= v.rent * 1.1) out.push(P('for', 'afford', 4, 'Owning costs about the same as renting', 'All-in, owning costs ' + money(m.allIn) + ' a month against ' + money(v.rent) + ' rent, and part of each loan payment pays down what you owe.', 'rent'));
+      if (R && m.allIn <= v.rent * 1.1) out.push(P('for', 'afford', 4, 'Owning costs about the same as renting', 'All-in, owning costs ' + money(m.allIn) + ' a month against ' + money(v.rent) + ' rent, and part of each loan payment pays down what you owe.', 'rent'));
       if (m.front <= 28 && m.back <= 36) out.push(P('for', 'afford', 4, 'The payment fits your income', 'Housing would take ' + pct(m.front, 1) + ' of gross income and all debts ' + pct(m.back, 1) + ', inside the 28% / 36% guide.', 'dti'));
       else if (m.back <= 43) out.push(P('for', 'afford', 2, 'A lender would likely approve it', 'All debts would be ' + pct(m.back, 1) + ' of income, under the 43% line most lenders use.', 'dti'));
-      out.push(P('for', 'market', 2, 'Your payment is locked; rent is not', 'Principal and interest stay at ' + money(m.pi) + ' a month for ' + v.years + ' years. At ' + pct(v.rentGrowth, 1) + ' a year, rent for this home would be ' + money(m.rentLater) + ' in ' + yrs(stay) + '.', 'rent'));
+      if (!R) out.push(P('for', 'market', 2, 'Your payment is locked', 'Principal and interest stay at ' + money(m.pi) + ' a month for ' + v.years + ' years, while prices and pay usually rise.', 'rate30'));
+      else out.push(P('for', 'market', 2, 'Your payment is locked; rent is not', 'Principal and interest stay at ' + money(m.pi) + ' a month for ' + v.years + ' years. At ' + pct(v.rentGrowth, 1) + ' a year, rent for this home would be ' + money(m.rentLater) + ' in ' + yrs(stay) + '.', 'rent'));
       if (v.rate >= 6.5) out.push(P('for', 'market', 2, 'If rates fall, you can refinance', 'Rates have dropped four weeks in a row. A 1-point drop would cut the payment by about ' + money(m.pi - pmt(m.loan, v.rate - 1, +v.years)) + ' a month (refinancing costs 2% to 5% of the loan).', 'rate30'));
       out.push(P('for', 'market', 2, 'A slow market gives buyers room', 'Sales are at their slowest since 2010 and listings are rising, so sellers are more open to price cuts and to paying part of your closing costs.', 'medianHome'));
       if (m.downPct >= 20) out.push(P('for', 'cash', 3, 'No mortgage insurance', 'With ' + pct(m.downPct, 1) + ' down you skip PMI and start with real equity.', 'pmi'));
@@ -1265,9 +1288,10 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
       if (v.matters === 'much') out.push(P('for', 'life', 3, 'Owning matters to you', 'Roots, stability and freedom to change the place are real benefits, even though they do not show in the math.', 'regret'));
       if (stay >= 10) out.push(P('for', 'life', stay >= 30 ? 3 : 2, 'You plan to stay a long time', 'Over ' + stayWords(stay) + ', the one-time costs of buying and selling are spread thin.', 'sellCost'));
       // ---- against
-      if (m.be === null || m.be > stay) out.push(P('against', 'cost', 5, 'Renting wins over your time frame', 'If you sell after ' + stayWords(stay) + ', you would be about ' + money(-m.advStay) + ' behind someone who rented and invested the difference.' + (m.be ? ' Buying only pulls ahead in year ' + m.be + '.' : ' On these numbers buying never pulls ahead within 30 years.'), 'sellCost'));
+      if (!R && m.saleStay < 0) out.push(P('against', 'cost', 4, 'Selling early would cost you', 'If you sell after ' + stayWords(stay) + ', the sale would not cover the loan and selling costs: you would need about ' + money(-m.saleStay) + ' to close.', 'sellCost'));
+      if (R && (m.be === null || m.be > stay)) out.push(P('against', 'cost', 5, 'Renting wins over your time frame', 'If you sell after ' + stayWords(stay) + ', you would be about ' + money(-m.advStay) + ' behind someone who rented and invested the difference.' + (m.be ? ' Buying only pulls ahead in year ' + m.be + '.' : ' On these numbers buying never pulls ahead within 30 years.'), 'sellCost'));
       if (stay <= 4) out.push(P('against', 'cost', 4, 'Short stays are expensive', 'Buying and selling within ' + yrs(stay) + ' costs about ' + money(m.closing + m.price * v.sellPct / 100) + ' in fees alone.', 'closing'));
-      if (m.allIn > v.rent * 1.2) out.push(P('against', 'afford', m.allIn > v.rent * 1.5 ? 4 : 3, 'Owning costs much more each month', 'Owning would cost ' + money(m.allIn) + ' a month all-in (loan, tax, insurance, upkeep' + (m.pmiM ? ', PMI' : '') + '), ' + money(m.allIn - v.rent) + ' more than rent.', 'insurance'));
+      if (R && m.allIn > v.rent * 1.2) out.push(P('against', 'afford', m.allIn > v.rent * 1.5 ? 4 : 3, 'Owning costs much more each month', 'Owning would cost ' + money(m.allIn) + ' a month all-in (loan, tax, insurance, upkeep' + (m.pmiM ? ', PMI' : '') + '), ' + money(m.allIn - v.rent) + ' more than rent.', 'insurance'));
       if (m.front > 28 || m.back > 36) out.push(P('against', 'afford', m.back > 43 ? 5 : 4, 'The payment stretches your income', 'Housing would take ' + pct(m.front, 1) + ' of gross income and all debts ' + pct(m.back, 1) + '. Planners aim for 28% and 36%.', 'dti'));
       out.push(P('against', 'cost', 2, 'Costs beyond the loan payment', 'Tax, insurance and upkeep add ' + money(m.taxM + m.insM + m.maintM) + ' a month on top of the loan. Insurance renewals rose 10.6% on average in 2026.', 'insurance'));
       if (m.pmiM > 0) out.push(P('against', 'cash', 2, 'You pay mortgage insurance', 'With ' + pct(m.downPct, 1) + ' down you pay about ' + money(m.pmiM) + ' a month in PMI for roughly ' + yrs(m.pmiYears) + '. It protects the lender, not you.', 'pmi'));
@@ -1276,7 +1300,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
       if (v.rate >= 6.5) out.push(P('against', 'market', 3, 'Borrowing is expensive right now', 'At ' + pct(v.rate, 2) + ' you would pay ' + money(m.totalInterest) + ' in interest over ' + v.years + ' years. A year ago the average rate was 6.24%.', 'rate30'));
       if (v.growth > 1) out.push(P('against', 'market', 2, 'Prices are barely rising', 'US prices rose 0.4% in the last year and NAR expects more listings to press on prices. This plan assumes ' + pct(v.growth, 1) + ' a year.', 'inventory'));
       out.push(P('against', 'cost', 1, 'Do not count on a tax break', 'Most filers take the standard deduction, so mortgage interest may not lower your taxes at all.', 'stdDeduction'));
-      if (v.job === 'shaky') out.push(P('against', 'life', 4, 'Your income could change', 'A home is slow and costly to sell. Renting keeps you free to move for work.', null));
+      if (v.job === 'shaky') out.push(P('against', 'life', 4, 'Your income could change', 'A home is slow and costly to sell if your income drops or work takes you elsewhere.', null));
       if (v.credit === '580' || v.credit === '640') out.push(P('against', 'cash', v.credit === '580' ? 3 : 2, 'Your credit score raises the cost', 'Scores under 700 usually pay higher rates and PMI. A few months of credit repair can save more than waiting costs.', 'minDown'));
       if (v.credit === '500') out.push(P('against', 'cash', 5, 'Your credit score limits your options', 'Below 580, FHA needs 10% down and rates are much higher.', 'minDown'));
       var A = m.area;
@@ -1302,15 +1326,16 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
         C('Down payment meets the loan minimum', m.downPct >= minDown ? 'pass' : 'fail', pct(m.downPct, 1) + ' down; the minimum is ' + minDown + '%' + (v.credit === '500' ? ' at your credit score.' : ' (conventional) or 3.5% (FHA).'), 'minDown'),
         C('Debt-to-income', m.back <= 36 ? 'pass' : m.back <= 50 ? 'warn' : 'fail', 'All debts would be ' + pct(m.back, 1) + ' of gross income (aim for 36% or less; 43% is the usual limit).', 'dti'),
         C('Safety net after closing', m.cushion >= 3 ? 'pass' : m.cushion >= 1 ? 'warn' : 'fail', m.cushion.toFixed(1) + ' months of housing and debt payments saved (aim for 3 to 6).', 'emergency'),
-        C('Time frame beats break-even', (m.be !== null && m.be <= m.stay) ? 'pass' : 'warn', m.be ? 'Break-even in year ' + m.be + '; you plan to stay ' + m.stay + '.' : 'No break-even within 30 years on these numbers.', 'sellCost'),
+        v.cmpRent ? C('Time frame beats break-even with renting', (m.be !== null && m.be <= m.stay) ? 'pass' : 'warn', m.be ? 'Break-even in year ' + m.be + '; you plan to stay ' + m.stay + '.' : 'No break-even within 30 years on these numbers.', 'sellCost')
+          : C('A sale would cover the loan', m.saleStay >= 0 ? 'pass' : 'warn', 'Selling after ' + yrs(m.stay) + ' would leave ' + (m.saleStay >= 0 ? 'about ' + money(m.saleStay) + ' after the loan and selling costs.' : 'you about ' + money(-m.saleStay) + ' short of the loan and selling costs.'), 'sellCost'),
         C('Income steady enough', v.job === 'shaky' ? 'warn' : 'pass', v.job === 'shaky' ? 'You said it could change soon.' : 'No warning signs given.', null)
       ].concat(m.area && m.area.flood ? [C('Flood zone', m.area.floodHigh ? 'warn' : 'pass', 'FEMA zone ' + m.area.flood + (m.area.floodHigh ? ': flood insurance needed.' : ': not a high-risk zone.'), 'flood')] : []);
     },
     flips: function (v, m) {
       var f = [];
-      if (m.be !== null && m.be > m.stay) f.push('Plan to stay at least ' + yrs(m.be) + '; that is where buying pulls ahead.');
-      if (m.rentNeeded) f.push('If a similar home rented for ' + money(m.rentNeeded) + ' a month or more, buying would win at ' + yrs(m.stay) + '.');
-      if (m.rateNeeded) f.push('At a mortgage rate of about ' + pct(m.rateNeeded, 2) + ', buying would win at ' + yrs(m.stay) + '.');
+      if (v.cmpRent && m.be !== null && m.be > m.stay) f.push('Plan to stay at least ' + yrs(m.be) + '; that is where buying pulls ahead of renting.');
+      if (v.cmpRent && m.rentNeeded) f.push('If a similar home rented for ' + money(m.rentNeeded) + ' a month or more, buying would win at ' + yrs(m.stay) + '.');
+      if (v.cmpRent && m.rateNeeded) f.push('At a mortgage rate of about ' + pct(m.rateNeeded, 2) + ', buying would win at ' + yrs(m.stay) + '.');
       if (m.price28) f.push('A home near ' + money(m.price28) + ' keeps housing at 28% of your income.');
       if (m.downPct < 20) f.push('Putting down ' + money(m.price * 0.2) + ' (20%) removes PMI of ' + money(m.pmiM) + ' a month.');
       if (m.cushion < 3) f.push('Keep at least ' + money(3 * (m.allIn + v.debts)) + ' in savings after closing (3 months).');
@@ -1321,7 +1346,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
         'Ask your state housing finance agency about down-payment help, especially if this is your first home.',
         'Before you make an offer, get an insurance quote and the county tax bill for that exact home.',
         'Never skip the home inspection.'];
-      if (m.be === null || m.be > m.stay) s.unshift('Run this again with the real rent of a home just like this one; it is the number that moves the answer most.');
+      if (v.cmpRent && (m.be === null || m.be > m.stay)) s.unshift('Run this again with the real rent of a home just like this one; it is the number that moves the answer most.');
       return s;
     },
     numbers: function (v, m) {
@@ -1330,13 +1355,20 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
         { l: 'All-in cost of owning', v: money(m.allIn) + '/mo', n: 'Loan, tax, insurance, upkeep' + (m.pmiM ? ', PMI' : '') + (v.hoa ? ', HOA' : '') },
         { l: 'Cash needed at closing', v: money(m.cashNeeded), n: money(m.down) + ' down + ' + money(m.closing) + ' closing' },
         { l: 'Debt-to-income', v: pct(m.back, 1), tone: m.back <= 36 ? 'good' : m.back <= 43 ? 'warn' : 'bad' },
-        { l: 'Break-even vs renting', v: m.be ? 'Year ' + m.be : 'Not in 30 years', tone: (m.be && m.be <= m.stay) ? 'good' : 'bad' },
-        { l: m.stay >= 30 ? 'After 30 years (long term)' : 'After ' + yrs(m.stay), v: (m.advStay >= 0 ? 'Buying ahead ' : 'Renting ahead ') + money(Math.abs(m.advStay)), tone: m.advStay >= 0 ? 'good' : 'bad' },
+        { l: 'Housing share of income', v: pct(m.front, 1), n: 'aim for 28% or less', tone: m.front <= 28 ? 'good' : m.front <= 33 ? 'warn' : 'bad' },
+        { l: 'If you sell after ' + yrs(m.stay), v: money(m.saleStay), n: 'left after the loan and selling costs', tone: m.saleStay >= 0 ? 'good' : 'bad' },
         { l: 'Total interest over the loan', v: money(m.totalInterest) }
-      ].concat(m.area ? [{ l: 'Value in 10 years, middle case', v: money(m.area.scen[1].v10), n: pct(m.area.mid, 1) + ' a year, ' + m.area.label }] : []);
+      ].concat(v.cmpRent ? [
+        { l: 'Break-even vs renting', v: m.be ? 'Year ' + m.be : 'Not in 30 years', tone: (m.be && m.be <= m.stay) ? 'good' : 'bad' },
+        { l: (m.stay >= 30 ? 'After 30 years' : 'After ' + yrs(m.stay)) + ', vs renting', v: (m.advStay >= 0 ? 'Buying ahead ' : 'Renting ahead ') + money(Math.abs(m.advStay)), tone: m.advStay >= 0 ? 'good' : 'bad' }
+      ] : []).concat(m.area ? [{ l: 'Value in 10 years, middle case', v: money(m.area.scen[1].v10), n: pct(m.area.mid, 1) + ' a year, ' + m.area.label }] : []);
     },
     chart: function (v, m) {
       var end = clamp(Math.max(m.stay + 5, 15), 10, 30), pts = [];
+      if (!v.cmpRent) {
+        for (var y0 = 1; y0 <= end; y0++) pts.push([y0, m.sim.netSale[y0]]);
+        return { title: 'What a sale would leave you, if you sell in year...', note: 'Sale price minus the loan balance and selling costs. Below zero, you would have to add cash to sell.', x: 'Year you sell', series: [{ name: 'Left after a sale', cls: 'for', pts: pts }], zero: true, mark: m.stay, markLabel: 'your plan', fmt: 'money' };
+      }
       for (var y = 1; y <= end; y++) pts.push([y, m.sim.adv[y]]);
       return { title: 'Buying minus renting, if you sell in year...', note: 'Above zero, buying is ahead. Renting assumes you invest what buying would have cost you.', x: 'Year you sell', series: [{ name: 'Buying vs renting', cls: 'for', pts: pts }], zero: true, mark: m.stay, markLabel: 'your plan', fmt: 'money' };
     }
@@ -1983,10 +2015,99 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
     var pre = FIELD_CIP[field], lvl = pick.lvl === 2 ? 2 : 3;
     return pick.p.filter(function (r) { return r[2] === lvl && (!pre || pre.indexOf(r[0].slice(0, 2)) >= 0); });
   }
-  function pickSalary(pick, field) {
+  function pickSalary(pick, field, course) {
+    if (course && course.cips && pick && pick.p) {
+      var lvl = pick.lvl === 2 ? 2 : 3, own = pick.p.filter(function (r) { return r[2] === lvl && course.cips.indexOf(r[0]) >= 0 && r[3]; });
+      if (own.length) return Math.max.apply(null, own.map(function (r) { return r[3]; }));
+    }
     var ps = fieldPrograms(pick, field), e = median(ps.map(function (r) { return r[3]; }));
     return e || pick.earn1 || null;
   }
+  // ---------------------------------------------------------------- course finder (College Scorecard, by course)
+  // Careers that are not a college major map to the courses people usually take first.
+  var CAREERS = [
+    { l: 'Heart surgeon', k: 'heart surgeon cardiac surgeon cardiologist', c: ['5111', '2601', '2602'], n: 'Heart surgeons first earn a bachelor\'s degree (often biology or pre-med), then go to medical school for 4 years and train as surgeons for about 7 more. These are the strongest colleges for that first step.' },
+    { l: 'Doctor (physician)', k: 'doctor physician surgeon medicine pre-med premed md', c: ['5111', '2601', '2602'], n: 'Doctors earn a bachelor\'s degree first (often biology or pre-med), then 4 years of medical school and 3 to 7 years of residency. These are the strongest colleges for that first step.' },
+    { l: 'Dentist', k: 'dentist dental', c: ['5111', '2601', '2602'], n: 'Dentists earn a bachelor\'s degree first, then 4 years of dental school. These are the strongest colleges for that first step.' },
+    { l: 'Pharmacist', k: 'pharmacist pharmacy', c: ['5120', '4005', '2601'], n: 'Pharmacists need a 4-year Doctor of Pharmacy after 2 to 4 years of college science.' },
+    { l: 'Veterinarian', k: 'veterinarian vet animal doctor', c: ['0109', '2601'], n: 'Vets earn a bachelor\'s degree first, then 4 years of veterinary school.' },
+    { l: 'Lawyer', k: 'lawyer attorney law pre-law', c: ['4510', '4506', '2301'], n: 'Lawyers earn any bachelor\'s degree, then 3 years of law school. Political science, economics and English are common first steps.' },
+    { l: 'Nurse', k: 'nurse nursing rn', c: ['5138'] },
+    { l: 'Physical therapist', k: 'physical therapist physiotherapy pt', c: ['5123', '3105'], n: 'Physical therapists earn a bachelor\'s degree first, then a 3-year doctorate in physical therapy.' },
+    { l: 'Aerospace engineer', k: 'aerospace aeronautical astronautical rocket space engineer', c: ['1402'] },
+    { l: 'Aerospace or aviation technician', k: 'aerospace tech aviation tech aircraft mechanic aircraft technician avionics', c: ['1508', '4706'] },
+    { l: 'Pilot', k: 'pilot aviation flying airline', c: ['4901'] },
+    { l: 'Software engineer', k: 'software engineer developer programmer coding computer', c: ['1107', '1409', '1101'] },
+    { l: 'Data scientist', k: 'data scientist data science analytics statistics', c: ['3070', '2701', '1107'] },
+    { l: 'Mechanical engineer', k: 'mechanical engineer', c: ['1419'] },
+    { l: 'Civil engineer', k: 'civil engineer construction', c: ['1408'] },
+    { l: 'Electrical engineer', k: 'electrical engineer electronics', c: ['1410'] },
+    { l: 'Chemical engineer', k: 'chemical engineer', c: ['1407'] },
+    { l: 'Accountant', k: 'accountant accounting cpa', c: ['5203'] },
+    { l: 'Teacher', k: 'teacher teaching education', c: ['1312', '1313'] },
+    { l: 'Architect', k: 'architect architecture', c: ['0402'] },
+    { l: 'Psychologist', k: 'psychologist psychology therapist counselor', c: ['4201'], n: 'Licensed psychologists need a doctorate after the bachelor\'s degree.' }
+  ];
+  var REGIONS = {
+    midwest: ['Midwest', 'IL IN IA KS MI MN MO NE ND OH SD WI'],
+    northeast: ['Northeast', 'CT ME MA NH RI VT NJ NY PA'],
+    east: ['East Coast', 'ME NH MA RI CT NY NJ PA DE MD DC VA NC SC GA FL'],
+    south: ['South', 'DE DC FL GA MD NC SC VA WV AL KY MS TN AR LA OK TX'],
+    west: ['West', 'AZ CO ID MT NV NM UT WY AK CA HI OR WA']
+  };
+  // Courses and careers that match what the person typed. courses = [[cip, name, bachelorColleges, associateColleges]]
+  function courseMatches(q, courses) {
+    var t = String(q || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean), out = [];
+    if (!t.length) return out;
+    var has = function (hay) { hay = ' ' + hay.toLowerCase(); return t.every(function (w) { return hay.indexOf(' ' + w) >= 0; }); };
+    CAREERS.forEach(function (c) { if (has(c.l + ' ' + c.k)) out.push({ label: c.l, cips: c.c, note: c.n || '', career: true }); });
+    (courses || []).forEach(function (r) { if (has(r[1])) out.push({ label: r[1], cips: [r[0]], note: '', n: r[2] + r[3] }); });
+    return out.slice(0, 10);
+  }
+  // Top colleges for a course. rows = [[unitid, credLevel, earn1yr, earn5yr, debt]] across the course's codes;
+  // info = {unitid: [name, city, st, ctl, lvl, cost, tin, tout, net, netb, grad, adm, size, url]}.
+  // o = { level: 3 | 2, region, st, ctl: 'public' | 'private' | '', sort: 'best' | 'pay' | 'value' | 'grad' | 'cheap', famInc, further }
+  function rankColleges(rows, info, o) {
+    o = o || {}; var lvl = +o.level || 3, reg = REGIONS[o.region] ? REGIONS[o.region][1].split(' ') : null, best = {};
+    rows.forEach(function (r) {
+      var c = info[String(r[0])];
+      if (!c || r[1] !== lvl) return;
+      if (reg && reg.indexOf(c[2]) < 0) return;
+      if (o.st && c[2] !== o.st) return;
+      if (o.ctl === 'public' && c[3] !== 1) return;
+      if (o.ctl === 'private' && c[3] !== 2) return;
+      // pay one year out is the most widely reported; five-year pay stands in (scaled down) where it is missing
+      var pay = r[2] != null ? r[2] : r[3] != null ? r[3] * 0.8 : null;
+      if (pay == null) return;
+      var prev = best[r[0]];
+      if (prev && prev.pay >= pay) return;
+      var inc = o.famInc == null ? 2 : +o.famInc, net = c[9] && c[9][inc] != null ? c[9][inc] : c[8];
+      best[r[0]] = { id: r[0], name: c[0], city: c[1], st: c[2], ctl: c[3], lvl: c[4], cost: c[5], tin: c[6], tout: c[7], net: net, grad: c[10], adm: c[11], size: c[12], url: c[13],
+        pay: pay, e1: r[2], e5: r[3], debt: r[4] };
+    });
+    var list = Object.keys(best).map(function (k) { return best[k]; });
+    var big = list.filter(function (x) { return (x.size || 0) >= 300; });
+    if (big.length >= 10) list = big;   // tiny colleges swing on a handful of students
+    var pctl = function (key, lowGood) {
+      var vals = list.map(function (x) { return x[key]; }).filter(function (x) { return x != null; }).sort(function (a, b) { return a - b; });
+      return function (x) { if (x[key] == null || !vals.length) return 0.4; var i = 0; while (i < vals.length && vals[i] < x[key]) i++; var p = vals.length > 1 ? i / (vals.length - 1) : 0.5; return lowGood ? 1 - p : p; };
+    };
+    var pPay = pctl('pay'), pGrad = pctl('grad'), pNet = pctl('net', true);
+    // for careers that need more school after college (o.further), finishing the degree matters more than first-job pay
+    var wP = o.further ? 0.2 : 0.5, wG = o.further ? 0.55 : 0.3, wN = 1 - wP - wG;
+    list.forEach(function (x) { x.score = wP * pPay(x) + wG * pGrad(x) + wN * pNet(x); x.value = x.net ? x.pay / x.net : 0; });
+    var key = { best: function (x) { return -x.score; }, pay: function (x) { return -x.pay; }, value: function (x) { return -x.value; },
+      grad: function (x) { return -(x.grad || 0); }, cheap: function (x) { return x.net == null ? 1e9 : x.net; } }[o.sort || 'best'] || function (x) { return -x.score; };
+    list.sort(function (a, b) { return key(a) - key(b) || b.pay - a.pay; });
+    return { total: list.length, top: list.slice(0, 10) };
+  }
+  function courseField(cips) {
+    var c2 = (cips && cips[0] || '').slice(0, 2), hit = null;
+    Object.keys(FIELD_CIP).forEach(function (k) { if (FIELD_CIP[k].indexOf(c2) >= 0) hit = k; });
+    if (!hit && cips && cips[0] === '5111') hit = 'health';
+    return hit;
+  }
+
   function pickNet(pick, inc) { var i = +inc; return (pick.netb && pick.netb[i] != null) ? pick.netb[i] : pick.net; }
   function pickCost(pick, type) { var c = pick.cost || ((pick.net || 0) + 8000); if (type === 'outstate' && pick.tout && pick.tin) c += pick.tout - pick.tin; return c; }
   function collegeFill(k, v, touched, all) {
@@ -1999,7 +2120,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
     if (net != null && (!touched['grants' + k] || all)) up['grants' + k] = Math.max(0, Math.round((pickCost(pick, type === 'outstate' ? 'instate' : type) - net) / 100) * 100);
     if (pick.grad != null && (!touched['grad' + k] || all)) up['grad' + k] = Math.round(pick.grad * 100);
     if (all && !touched['years' + k]) up['years' + k] = pick.lvl === 2 ? 2 : 4;
-    var sal = pickSalary(pick, v.field);
+    var sal = pickSalary(pick, v.field, v.course);
     if (sal && (!touched['salary' + k] || all)) up['salary' + k] = Math.round(sal / 500) * 500;
     return up;
   }
@@ -2061,6 +2182,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
     topics: { money: 'Total cost', debt: 'Loans and payments', finish: 'Finishing the degree', career: 'Career and pay', fit: 'Fit and feelings' },
     groups: [
       { t: 'The choice', f: [
+        { id: 'course', l: 'Find colleges for a course', type: 'finder', def: null },
         { id: 'mode', l: 'What do you want to decide?', type: 'select', def: 'one', rerender: true, options: [['one', 'Is one college worth it?'], ['two', 'Compare two colleges']] },
         { id: 'field', l: 'What the student wants to study', type: 'select', def: 'undecided', options: COLLEGE_FIELD_OPTS },
         { id: 'sure', l: 'How sure is the student about it?', type: 'select', def: 'some', options: [['sure', 'Very sure'], ['some', 'Fairly sure'], ['unsure', 'Not sure yet']] },
@@ -2073,7 +2195,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
         { id: 'family', l: 'What the family can pay each year from income', type: 'money', def: 6000, step: 500 },
         { id: 'work', l: 'What the student can earn each year', type: 'money', def: 3000, step: 500, h: 'Part-time and summer jobs, work-study.' },
         { id: 'rate', l: 'Student loan interest rate', type: 'pct', def: 6.52, step: 0.01, src: 'fedRate', h: 'Federal undergraduate rate for 2026-27, fixed for life.' },
-        { id: 'famInc', l: 'Family income before tax, per year', type: 'select', def: '2', options: INC_OPTS, h: 'Sets the net price for a college you pick from the list.' }
+        { id: 'famInc', l: 'Family income before tax, per year', type: 'select', def: '2', rerender: true, options: INC_OPTS, h: 'Sets the net price for a college you pick from the list.' }
       ] }
     ],
     linked: function (id, v, touched) {
@@ -2085,7 +2207,14 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
           if (t && !touched['grants' + k]) up['grants' + k] = t.grants;
           if (v['type' + k] === 'cc' && !touched['years' + k]) up['years' + k] = 2;
         }
-        if (id === 'field' && !touched['salary' + k]) up['salary' + k] = (v['pick' + k] && pickSalary(v['pick' + k], v.field)) ? Math.round(pickSalary(v['pick' + k], v.field) / 500) * 500 : (FIELD_PAY[v.field] || FIELD_PAY.undecided);
+        if (id === 'course' && v.course && v.course.cips) {
+          var fk = courseField(v.course.cips);
+          if (k === 'A' && fk && !touched.field) up.field = fk;
+          var cv = Object.assign({}, v, up), ps = v['pick' + k] && pickSalary(v['pick' + k], cv.field, v.course);
+          if (ps && !touched['salary' + k]) up['salary' + k] = Math.round(ps / 500) * 500;
+          else if (!v['pick' + k] && fk && !touched['salary' + k]) up['salary' + k] = FIELD_PAY[fk] || FIELD_PAY.undecided;
+        }
+        if (id === 'field' && !touched['salary' + k]) up['salary' + k] = (v['pick' + k] && pickSalary(v['pick' + k], v.field, v.course)) ? Math.round(pickSalary(v['pick' + k], v.field, v.course) / 500) * 500 : (FIELD_PAY[v.field] || FIELD_PAY.undecided);
         if (id === 'pick' + k) Object.assign(up, collegeFill(k, v, touched, true));
         if ((id === 'famInc' || id === 'type' + k) && v['pick' + k]) { var f2 = collegeFill(k, Object.assign({}, v, up), touched, false); delete f2['salary' + k]; Object.assign(up, f2); }
       });
@@ -2311,7 +2440,8 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
       if (f.type === 'select' && f.num) v[f.id] = isFinite(parseFloat(raw)) ? parseFloat(raw) : f.def;
       else if (f.type === 'text' || f.type === 'select' || f.type === 'fund') v[f.id] = String(raw == null ? '' : raw);
       else if (f.type === 'list' || f.type === 'funds') v[f.id] = Array.isArray(raw) ? raw : [];
-      else if (f.type === 'data' || f.type === 'car') v[f.id] = raw && typeof raw === 'object' ? raw : null;
+      else if (f.type === 'check') v[f.id] = raw === true || raw === 'true';
+      else if (f.type === 'data' || f.type === 'car' || f.type === 'finder') v[f.id] = raw && typeof raw === 'object' ? raw : null;
       else {
         var n = typeof raw === 'number' ? raw : parseFloat(String(raw).replace(/[^0-9.\-]/g, ''));
         if (!isFinite(n)) n = +f.def || 0;
@@ -2320,7 +2450,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
         if (f.max != null) n = Math.min(f.max, n);
         v[f.id] = n;
       }
-      if (shown && !f.opt && !f.adv && f.type !== 'text' && f.type !== 'list' && f.type !== 'data' && f.type !== 'funds') { total++; if (JSON.stringify(v[f.id]) === JSON.stringify(f.def)) kept++; }
+      if (shown && !f.opt && !f.adv && f.type !== 'text' && f.type !== 'list' && f.type !== 'data' && f.type !== 'funds' && f.type !== 'check' && f.type !== 'finder') { total++; if (JSON.stringify(v[f.id]) === JSON.stringify(f.def)) kept++; }
      });
     });
     return { v: v, kept: kept, total: total };
@@ -2421,7 +2551,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
   function restsOn(cat, values) {
     var yours = [], typical = [], assumed = [];
     showFields(cat, values).forEach(function (f) {
-      if (f.opt || f.type === 'text' || f.type === 'data' || f.type === 'car' || f.type === 'list' || f.type === 'funds' || f.type === 'fund' || !f.l) return;
+      if (f.opt || f.type === 'text' || f.type === 'data' || f.type === 'car' || f.type === 'finder' || f.type === 'list' || f.type === 'funds' || f.type === 'fund' || !f.l) return;
       var val = values && values[f.id] !== undefined ? values[f.id] : f.def;
       var same = JSON.stringify(val) === JSON.stringify(f.def) || String(val) === String(f.def);
       if (f.adv) { if (f.sl) assumed.push(f.sl.replace('{v}', fieldText(f, val))); return; }
@@ -2525,7 +2655,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
 
   var api = {
     CATS: CATS, BY_ID: BY_ID, CURRENCIES: CURRENCIES, setCurrency: setCurrency, getCurrency: getCurrency,
-    fieldsOf: fieldsOf, defaults: defaults, normalize: normalize, run: run, tipping: tipping, tipPlan: tipPlan, tipCheck: tipCheck, tipPick: tipPick, rateRow: rateRow, restsOn: restsOn, enablerSummary: enablerSummary, summaryText: summaryText,
+    fieldsOf: fieldsOf, defaults: defaults, normalize: normalize, run: run, tipping: tipping, tipPlan: tipPlan, courseMatches: courseMatches, rankColleges: rankColleges, REGIONS: REGIONS, CAREERS: CAREERS, tipCheck: tipCheck, tipPick: tipPick, rateRow: rateRow, restsOn: restsOn, enablerSummary: enablerSummary, summaryText: summaryText,
     fmt: { money: money, usd: usd, pct: pct, num: num, yrs: yrs },
     math: { pmt: pmt, balanceAfter: balanceAfter, grow: grow, solve: solve, rentVsBuy: rentVsBuy, carValue: carValue },
     VERDICTS: VERDICTS
@@ -2935,9 +3065,9 @@ window.DE_PRESETS = [];</script>
   }
   // The few boxes that move the answer most. Everything else waits under "More details" with its example value.
   var MAIN = {
-    home: ['price', 'down', 'addr', 'income', 'rent', 'stay'],
+    home: ['price', 'down', 'addr', 'income', 'stay', 'cmpRent', 'rent'],
     car: ['newPick', 'carPrice', 'down', 'income', 'savings'],
-    college: ['mode', 'nameA', 'costA', 'grantsA', 'nameB', 'costB', 'grantsB', 'famInc'],
+    college: ['course', 'mode','nameA', 'costA', 'grantsA', 'nameB', 'costB', 'grantsB', 'famInc'],
     move: ['from', 'to', 'household', 'incomeNow', 'incomeNew', 'savings'],
     invest: ['amount', 'monthly', 'horizon', 'asset'],
     custom: ['what', 'pros', 'cons', 'oneTime', 'monthly', 'gut']
@@ -2993,6 +3123,15 @@ window.DE_PRESETS = [];</script>
   function fieldEl(f, s, inAssume) {
     if (f.type === 'fund') return fundShelf(f, s);
     if (f.type === 'car') return carPicker(f, s);
+    if (f.type === 'finder') return courseFinder(f, s);
+    if (f.type === 'check') {
+      var cw = el('div', 'field wide'), cl = el('label', 'optcheck'), cb = el('input');
+      cb.type = 'checkbox'; cb.id = 'f-' + S.cat + '-' + f.id; cb.name = f.id; cb.checked = !!s.values[f.id];
+      cb.addEventListener('change', function () { onField(f, cb.checked, cw); });
+      cl.append(cb, el('span', null, f.l)); cw.append(cl);
+      if (f.h) cw.append(el('div', 'hint', f.h));
+      return cw;
+    }
     var wrap = el('div', 'field' + (f.type === 'list' ? ' wide' : '') + (isDefault(f, s.values[f.id]) ? '' : ' changed')), id = 'f-' + S.cat + '-' + f.id;
     var lab = el('label', null, f.l); lab.htmlFor = id; wrap.append(lab);
     if (f.type === 'list') { wrap.append(listEl(f, s, id)); }
@@ -3074,7 +3213,7 @@ window.DE_PRESETS = [];</script>
   }
   function onField(f, raw, wrap) {
     var s = slot(S.cat), cat = DE.BY_ID[S.cat];
-    var val = f.type === 'select' ? (f.num ? parseFloat(raw) : raw) : f.type === 'text' ? raw : (raw === '' ? '' : parseFloat(raw));
+    var val = f.type === 'check' ? !!raw : f.type === 'select' ? (f.num ? parseFloat(raw) : raw) : f.type === 'text' ? raw : (raw === '' ? '' : parseFloat(raw));
     s.values[f.id] = val; s.touched[f.id] = true;
     wrap.classList.toggle('changed', !isDefault(f, val));
     if (cat.linked) applyLinked(f.id);
@@ -3285,6 +3424,82 @@ window.DE_PRESETS = [];</script>
     opts.forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; se.append(op); });
     se.value = val == null ? '' : String(val); w.append(se); return { w: w, s: se };
   }
+  // ------------------------------------------------------------ course finder: top 10 colleges for a course or career
+  function courseFinder(f, s) {
+    var wrap = el('div', 'field wide finder'), id = 'f-' + S.cat + '-' + f.id, val = s.values[f.id];
+    var lab = el('label', null, 'Course or career (optional)'); lab.htmlFor = id; wrap.append(lab);
+    var box = el('div', 'inbox'), input = el('input'); input.type = 'text'; input.className = 'text'; input.id = id;
+    input.placeholder = 'e.g. Aerospace engineering, nursing, heart surgeon'; input.value = val ? val.label : '';
+    box.append(input); var acw = el('div', 'acwrap'); acw.append(box); wrap.append(acw);
+    attachAC(input, acw, function (q, show) {
+      LOOK.load('college', 'courses').then(function (cs) {
+        show(DE.courseMatches(q, cs).map(function (m) { return { main: m.label, sub: m.career ? ' (career)' : m.n ? ' (' + m.n + ' colleges)' : '', value: m.label, m: m }; }));
+      }, function () { show([]); });
+    }, function (it) {
+      var old = s.values[f.id] || {};
+      s.values[f.id] = { label: it.m.label, cips: it.m.cips, note: it.m.note, further: !!it.m.note, region: old.region || '', st: old.st || '', ctl: old.ctl || '', sort: old.sort || 'best', level: 3 };
+      s.touched[f.id] = true; applyLinked(f.id); saveDraft(); renderForm(); update(false);
+    }, 2);
+    if (!val) { wrap.append(el('div', 'hint', 'Type a course or a career to see the 10 strongest colleges for it, with prices, graduation rates and what graduates earn. Pick one to compare in depth below.')); return wrap; }
+    var clr = el('button', 'linkbtn', 'Clear'); clr.type = 'button';
+    clr.addEventListener('click', function () { s.values[f.id] = null; saveDraft(); renderForm(); update(false); });
+    wrap.append(clr);
+    if (val.note) wrap.append(el('p', 'finder-note', val.note));
+    var filt = el('div', 'finder-filters');
+    function sel(key, label, opts) {
+      var w = el('label', 'fsel'), sl = el('select'); w.append(el('span', null, label), sl);
+      opts.forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; sl.append(op); });
+      sl.value = String(val[key] == null ? '' : val[key]);
+      sl.addEventListener('change', function () { val[key] = key === 'level' ? +sl.value : sl.value; if (key === 'region' && sl.value) val.st = ''; if (key === 'st' && sl.value) val.region = ''; saveDraft(); renderForm(); });
+      filt.append(w);
+    }
+    var regs = [['', 'Anywhere in the US']].concat(Object.keys(DE.REGIONS).map(function (k) { return [k, DE.REGIONS[k][0]]; }));
+    var sts = [['', 'Any state']].concat(Object.keys(LOOK.STATES).sort().map(function (n) { return [LOOK.STATES[n], n]; }));
+    sel('region', 'Region', regs);
+    sel('st', 'State', sts);
+    sel('ctl', 'Type', [['', 'Public or private'], ['public', 'Public'], ['private', 'Private nonprofit']]);
+    sel('sort', 'Rank by', [['best', 'Best overall'], ['pay', 'Best pay after graduating'], ['value', 'Best pay for the price'], ['grad', 'Most students finish'], ['cheap', 'Lowest price for you']]);
+    sel('level', 'Degree', [['3', "Bachelor's (4-year)"], ['2', 'Associate (2-year)']]);
+    wrap.append(filt);
+    var out = el('div', 'finder-out'); out.append(el('p', 'muted', 'Loading colleges...')); wrap.append(out);
+    Promise.all([LOOK.load('college', 'cinfo')].concat(val.cips.map(function (c) { return LOOK.load('college', 'k' + c).catch(function () { return []; }); }))).then(function (got) {
+      var rows = [].concat.apply([], got.slice(1));
+      var res = DE.rankColleges(rows, got[0], { level: val.level, region: val.region, st: val.st, ctl: val.ctl, sort: val.sort, famInc: s.values.famInc, further: val.further });
+      out.replaceChildren();
+      if (!res.top.length) { out.append(el('p', 'muted', 'No colleges match these filters. Try a wider region' + (val.level === 3 ? ' or the 2-year degree' : ' or the 4-year degree') + '.')); return; }
+      out.append(el('p', 'muted', 'Top ' + res.top.length + ' of ' + res.total + ' colleges that report results for this course. Prices are the average net price per year for your family income (set under "Paying for it").'));
+      var ol = el('ol', 'finder-list');
+      res.top.forEach(function (c) {
+        var li = el('li'), head = el('div', 'fc-head'), a = el('a', null, c.name);
+        if (c.url) { a.href = /^https?:/.test(c.url) ? c.url : 'https://' + c.url; a.target = '_blank'; a.rel = 'noopener'; }
+        head.append(a, el('span', 'muted', ' ' + c.city + ', ' + c.st + ' / ' + (c.ctl === 1 ? 'Public' : c.ctl === 2 ? 'Private' : 'For-profit')));
+        var stats = el('div', 'fc-stats');
+        var cell = function (k, v) { var d = el('div'); d.append(el('small', null, k), el('b', null, v)); stats.append(d); };
+        cell('Net price / yr', c.net != null ? DE.fmt.money(c.net) : '-');
+        cell('Full cost / yr', c.cost ? DE.fmt.money(c.cost) : '-');
+        cell('Graduate', c.grad != null ? Math.round(c.grad * 100) + '%' : '-');
+        cell('Admit', c.adm != null ? Math.round(c.adm * 100) + '%' : 'Open');
+        cell('Pay, 1 yr after', c.e1 != null ? DE.fmt.money(c.e1) : '-');
+        cell('Pay, 5 yrs after', c.e5 != null ? DE.fmt.money(c.e5) : '-');
+        if (c.debt) cell('Typical debt', DE.fmt.money(c.debt));
+        if (c.ctl === 1 && c.tin && c.tout && c.tout > c.tin) cell('Tuition in / out of state', DE.fmt.money(c.tin) + ' / ' + DE.fmt.money(c.tout));
+        var acts = el('div', 'fc-acts');
+        [['A', 'Choose as College A'], ['B', 'Compare as College B']].forEach(function (x) {
+          var b = el('button', (x[0] === 'A' ? 'primary' : 'secondary') + ' small', x[1]); b.type = 'button';
+          b.addEventListener('click', function () {
+            if (x[0] === 'B' && s.values.mode !== 'two') { s.values.mode = 'two'; s.touched.mode = true; }
+            pickCollege({ row: [c.id, c.name, c.city, c.st, c.ctl] }, { id: 'name' + x[0] });
+          });
+          acts.append(b);
+        });
+        li.append(head, stats, acts); ol.append(li);
+      });
+      out.append(ol);
+      out.append(el('div', 'hint', 'Pay and debt are for graduates of this course at that college (US Department of Education, College Scorecard). US colleges do not report campus placement rates in a standard way, so pay after graduating is the best shared sign of job results.'));
+    }, function () { out.replaceChildren(el('p', 'muted', 'College data could not be loaded right now.')); });
+    return wrap;
+  }
+
   function carPicker(f, s) {
     var wrap = el('div', 'field wide carpick'), val = s.values[f.id], ui = S.carUI[f.id] = S.carUI[f.id] || {};
     wrap.append(el('div', 'lab', f.l));
@@ -4070,6 +4285,6 @@ window.DE_PRESETS = [];</script>
 </script>
 
 <script>if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
-<!-- build 17729b6a4a -->
+<!-- build 98b4fa92a8 -->
 </body>
 </html>
