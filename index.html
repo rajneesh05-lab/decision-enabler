@@ -311,6 +311,19 @@ details.more > summary { cursor: pointer; font-weight: 600; }
 .conf .bar { height: 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
 .conf .bar i { display: block; height: 100%; background: var(--enabler); border-radius: 999px; }
 .conf small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.rests { margin: 14px 0 18px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); font-size: 14px; line-height: 1.5; }
+.rests p { margin: 6px 0 0; }
+.rests details { margin-top: 6px; }
+.rests summary { cursor: pointer; color: var(--muted); }
+.rests ul.plain { margin-top: 6px; font-size: 13.5px; }
+.raterow { margin: 0 0 18px; font-size: 15px; }
+.raterow > b { font-size: 15px; }
+.rategrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.ratecell { border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 4px; align-content: start; }
+.ratecell.now { border-color: var(--enabler); }
+.ratecell small { color: var(--muted); font-size: 12.5px; }
+.ratemoney { font-weight: 600; font-size: 15px; }
+.stamp.sm { font-size: 13px; padding: 3px 7px; border-width: 2px; transform: none; justify-self: start; }
 .cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 @media (max-width: 900px) { .cols3 { grid-template-columns: minmax(0, 1fr); } }
 .cols3 h3 { font-size: 15px; margin-bottom: 8px; }
@@ -2320,7 +2333,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
     no: { word: 'Don\'t, as it stands', line: 'The case against is much stronger on your numbers.' }
   };
 
-  function run(catId, values) {
+  function run(catId, values, inner) {
     var cat = BY_ID[catId] || HOME;
     var nv = normalize(cat, values), v = nv.v;
     var m = cat.model(v);
@@ -2345,6 +2358,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
       var ov = cat.verdict({ m: m, v: v, score: score, checks: checks });
       if (ov) { verdict = ov.verdict; vt = { word: ov.word, line: ov.line }; }
     }
+    if (inner) return { m: m, v: v, verdict: verdict, verdictText: vt };
     if (verdict === 'wait' && !fails.length) vt.line = 'On your numbers the case against is stronger for now. The items under "What would change the answer" could flip it.';
     if (verdict === 'cond' && score < 20) vt.line = 'The two sides are close. It can work if you handle the conditions below.';
     // rounds: one per topic, strongest topics first
@@ -2368,14 +2382,114 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
     checks.forEach(function (c) { if (c.fact) factIds[c.fact] = 1; });
     fieldsOf(cat).forEach(function (f) { if (f.src) factIds[f.src] = 1; });
     var question = cat.question(v);
+    var cl = confLabel(conf, score, fails.length, nv.kept, nv.total);
+    var flips = cat.flips(v, m);
     return {
+      confLevel: cl.level, confWhy: cl.why, rests: restsOn(cat, values),
       cat: cat, catId: cat.id, v: v, m: m, question: question, pros: pros, cons: cons, forW: forW, againstW: againstW, score: score,
       checks: checks, fails: fails, warns: warns, verdict: verdict, verdictText: vt, confidence: conf, kept: nv.kept, totalFields: nv.total,
       rounds: rounds, morePros: morePros, moreCons: moreCons, lean: lean, decider: decider,
-      flips: cat.flips(v, m), steps: cat.steps(v, m), numbers: cat.numbers(v, m), chart: cat.chart(v, m), ends: cat.ends ? cat.ends(v, m) : null,
+      flips: flips, steps: cat.steps(v, m), numbers: cat.numbers(v, m), chart: cat.chart(v, m), ends: cat.ends ? cat.ends(v, m) : null,
       research: cat.research ? cat.research(v, m) : null,
       facts: Object.keys(factIds).filter(function (k) { return FACTS[k]; })
     };
+  }
+
+  // ---------------------------------------------------------------- how far to trust it
+  function confLabel(conf, score, failed, kept, total) {
+    var level = conf >= 75 ? 'High' : conf >= 55 ? 'Medium' : 'Low', why;
+    if (failed) why = 'a hard check failed, and that weighs most';
+    else if (total && kept / total > 0.4) why = kept + ' of your ' + total + ' numbers are still our typical values';
+    else if (Math.abs(score) < 20) why = 'the two sides are close';
+    else why = kept ? 'based mostly on figures you entered' : 'based on figures you entered';
+    return { level: level, why: why };
+  }
+
+  function showFields(cat, values) {
+    var probe = Object.assign(defaults(cat), values || {}), out = [];
+    cat.groups.forEach(function (g) { if (!g.showIf || g.showIf(probe)) g.f.forEach(function (f) { out.push(f); }); });
+    return out;
+  }
+  function fieldText(f, val) {
+    if (f.type === 'money') return money(+val);
+    if (f.type === 'pct') return pct(+val, 2);
+    if (f.type === 'num') return val + (f.unit ? ' ' + f.unit : '');
+    if (f.type === 'select') { var o = (f.options || []).filter(function (x) { return String(x[0]) === String(val); })[0]; return o ? o[1] : String(val); }
+    return String(val);
+  }
+  // What the answer rests on: the numbers the person changed, the typical values still in place, and our research assumptions.
+  function restsOn(cat, values) {
+    var yours = [], typical = [], assumed = [];
+    showFields(cat, values).forEach(function (f) {
+      if (f.opt || f.type === 'text' || f.type === 'data' || f.type === 'car' || f.type === 'list' || f.type === 'funds' || f.type === 'fund' || !f.l) return;
+      var val = values && values[f.id] !== undefined ? values[f.id] : f.def;
+      var same = JSON.stringify(val) === JSON.stringify(f.def) || String(val) === String(f.def);
+      if (f.adv) { if (f.sl) assumed.push(f.sl.replace('{v}', fieldText(f, val))); return; }
+      if (f.type !== 'money' && f.type !== 'pct' && f.type !== 'num') return;
+      var name = f.l.replace(/\s*\([^)]*\)/g, '');
+      if (same) typical.push(name + ' ' + fieldText(f, val)); else yours.push(name);
+    });
+    return { yours: yours, typical: typical, assumed: assumed };
+  }
+
+  // Tipping points: nudge each key number up or down in 5% steps (up to 40%) and report the smallest change that changes the call.
+  var TIP = {
+    home: [['price', 'the price'], ['down', 'the down payment'], ['income', 'your income'], ['rent', 'the rent'], ['rate', 'the rate']],
+    car: [['carPrice', 'the car price'], ['down', 'the down payment'], ['income', 'your income'], ['savings', 'your savings', 1]],
+    college: [['costA', 'the full cost'], ['grantsA', 'the grants', 1], ['savings', 'the savings', 1], ['family', 'what the family can pay']],
+    move: [['incomeNow', 'your income now'], ['incomeNew', 'the new income'], ['savings', 'your savings', 1]],
+    invest: [['amount', 'the amount'], ['monthly', 'the monthly amount'], ['horizon', 'the years']],
+    custom: [['oneTime', 'the one-time cost'], ['monthly', 'the monthly change']]
+  };
+  // Candidates in order of size of change, so the first hit per field is its smallest. The page checks them a few at a time.
+  function tipPlan(catId, values) {
+    var cat = BY_ID[catId], byId = {}, plan = [];
+    fieldsOf(cat).forEach(function (f) { byId[f.id] = f; });
+    for (var k = 1; k <= 8; k++) (TIP[cat.id] || []).forEach(function (t) {
+      var f = byId[t[0]]; if (!f) return;
+      var x = values && values[f.id] !== undefined ? +values[f.id] : +f.def;
+      if (!isFinite(x) || x <= 0) return;
+      var step = f.type === 'pct' ? 0.05 : f.type === 'num' ? 1 : (f.step || 1);
+      [-1, 1].forEach(function (dir) {
+        var raw = x * (1 + dir * 0.05 * k);
+        var y = Math.round((dir < 0 ? Math.floor(raw / step) : Math.ceil(raw / step)) * step * 100) / 100;
+        if (y === x || (f.max != null && y > f.max) || (f.min != null && y < f.min)) return;
+        plan.push({ id: f.id, name: t[1], plural: !!t[2], dir: dir, value: y, k: k });
+      });
+    });
+    return plan;
+  }
+  function tipCheck(catId, values, c, word) {
+    var tv = Object.assign({}, values); tv[c.id] = c.value;
+    var rr = run(catId, tv, true), w = rr.verdictText.word;
+    if (w === word) return null;
+    var f = fieldsOf(BY_ID[catId]).filter(function (x) { return x.id === c.id; })[0];
+    return { id: c.id, dir: c.dir, value: c.value, word: w, k: c.k, rank: RANK[rr.verdict],
+      text: 'Turns to "' + w + '" if ' + c.name + (c.plural ? ' are ' : ' is ') + fieldText(f, c.value) + (c.dir < 0 ? ' or less' : ' or more') + '.' };
+  }
+  var RANK = { no: 0, wait: 1, cond: 2, go: 3 };
+  // First hit per field and direction; changes that improve the call come first, then smallest change. At most 3.
+  function tipPick(hits, verdict) {
+    var r0 = RANK[verdict] == null ? 1 : RANK[verdict];
+    return hits.slice().sort(function (a, b) { return ((b.rank > r0) - (a.rank > r0)) || a.k - b.k; }).slice(0, 3);
+  }
+  function tipping(catId, values, r) {
+    var found = [], done = {};
+    tipPlan(catId, values).forEach(function (c) {
+      if (done[c.id + c.dir]) return;
+      var hit = tipCheck(catId, values, c, r.verdictText.word);
+      if (hit) { done[c.id + c.dir] = 1; found.push(hit); }
+    });
+    return tipPick(found, r.verdict);
+  }
+
+  // Home: the same plan at a rate one point lower and one point higher.
+  function rateRow(values, rate) {
+    return [-1, 0, 1].map(function (d) {
+      var tv = Object.assign({}, values); tv.rate = Math.max(0, Math.round((rate + d) * 100) / 100);
+      var r = run('home', tv, true);
+      return { label: d < 0 ? '1 point lower' : d > 0 ? '1 point higher' : 'As entered', rate: tv.rate, monthly: r.m.allIn, word: r.verdictText.word, verdict: r.verdict };
+    });
   }
 
   function enablerSummary(r) {
@@ -2392,7 +2506,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
   function summaryText(r) {
     var L = [];
     L.push(r.question);
-    L.push('The Enabler: ' + r.verdictText.word.toUpperCase() + ' (confidence ' + r.confidence + '%)');
+    L.push('The Enabler: ' + r.verdictText.word.toUpperCase() + ' (' + r.confLevel.toLowerCase() + ' confidence: ' + r.confWhy + ')');
     L.push(enablerSummary(r));
     L.push('');
     L.push('Agent 1, the Advocate (for):');
@@ -2411,7 +2525,7 @@ fieldset.grp.wide .fgrid { grid-template-columns: minmax(0, 1fr); }
 
   var api = {
     CATS: CATS, BY_ID: BY_ID, CURRENCIES: CURRENCIES, setCurrency: setCurrency, getCurrency: getCurrency,
-    fieldsOf: fieldsOf, defaults: defaults, normalize: normalize, run: run, enablerSummary: enablerSummary, summaryText: summaryText,
+    fieldsOf: fieldsOf, defaults: defaults, normalize: normalize, run: run, tipping: tipping, tipPlan: tipPlan, tipCheck: tipCheck, tipPick: tipPick, rateRow: rateRow, restsOn: restsOn, enablerSummary: enablerSummary, summaryText: summaryText,
     fmt: { money: money, usd: usd, pct: pct, num: num, yrs: yrs },
     math: { pmt: pmt, balanceAfter: balanceAfter, grow: grow, solve: solve, rentVsBuy: rentVsBuy, carValue: carValue },
     VERDICTS: VERDICTS
@@ -3377,6 +3491,7 @@ window.DE_PRESETS = [];</script>
     renderChart(r);
     renderResearch(r);
     renderRuling(r);
+    startTips(r, vals);
     meter($('heroMeter'), r.score);
     var hc = $('heroCall'); hc.replaceChildren(document.createTextNode('"' + r.question + '" The call: '));
     hc.append(el('b', null, r.verdictText.word)); hc.append(document.createTextNode('.'));
@@ -3551,12 +3666,15 @@ window.DE_PRESETS = [];</script>
     left.lastChild.style.marginTop = '10px'; left.lastChild.append(st);
     left.append(el('p', 'line', r.verdictText.line), el('p', 'why', DE.enablerSummary(r)));
     var right = el('div', 'conf');
-    var cb = el('div'); cb.innerHTML = '<b>Confidence ' + r.confidence + '%</b>';
+    var cb = el('div'); cb.append(el('b', null, r.confLevel + ' confidence'));
     var bar = el('div', 'bar'), bi = el('i'); bi.style.width = r.confidence + '%'; bar.append(bi);
-    var note = el('small', null, 'How far apart the two cases are, less a little for every box still holding an example value' + (r.kept ? ' (' + r.kept + ' now).' : '.'));
+    bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', r.confLevel + ' confidence');
+    var note = el('small', null, r.confWhy.charAt(0).toUpperCase() + r.confWhy.slice(1) + '.');
     var mm = el('div', 'meter'); meter(mm, r.score, null, r.ends);
     right.append(cb, bar, note, mm);
     top.append(left, right); box.append(top);
+    box.append(restsEl(r.rests));
+    var rr = el('div', 'raterow'); rr.id = 'rateRow'; rr.hidden = true; box.append(rr);
 
     var cols = el('div', 'cols3');
     var c1 = el('div'); c1.append(el('h3', null, 'Hard checks'));
@@ -3568,7 +3686,8 @@ window.DE_PRESETS = [];</script>
     });
     c1.append(ul);
     var c2 = el('div'); c2.append(el('h3', null, 'What would change the answer'));
-    var ul2 = el('ul', 'plain'); (r.flips.length ? r.flips : ['Nothing obvious: the answer holds across small changes.']).forEach(function (f) { ul2.append(el('li', null, f)); });
+    var ul2 = el('ul', 'plain'); ul2.id = 'flipList'; r.flips.forEach(function (f) { ul2.append(el('li', null, f)); });
+    ul2.append(el('li', 'muted tipwait', 'Checking which of your numbers would change the call...'));
     c2.append(ul2);
     var c3 = el('div'); c3.append(el('h3', null, 'Your next steps'));
     var ul3 = el('ul', 'todo');
@@ -3587,6 +3706,56 @@ window.DE_PRESETS = [];</script>
       var sm = el('small'); var l = factLink(id); sm.append(l, document.createTextNode(' - ' + f.d)); li.append(sm); fl.append(li);
     });
     det.append(fl); box.append(det);
+  }
+
+  function restsEl(x) {
+    var d = el('div', 'rests');
+    d.append(el('b', null, 'What this rests on'));
+    d.append(el('p', null, x.yours.length ? 'Your numbers: ' + x.yours.join(', ') + '.' : 'You have not changed any numbers yet, so this uses example values.'));
+    if (x.typical.length) d.append(el('p', null, 'Typical values you have not changed: ' + x.typical.slice(0, 4).join('; ') + (x.typical.length > 4 ? '; and ' + (x.typical.length - 4) + ' more under the form' : '') + '.'));
+    if (x.assumed.length) {
+      var det = el('details'); det.append(el('summary', null, 'Our research assumptions (' + x.assumed.length + ')'));
+      var ul = el('ul', 'plain'); x.assumed.forEach(function (t) { ul.append(el('li', null, t + '.')); }); det.append(ul); d.append(det);
+    }
+    return d;
+  }
+
+  // Tipping points and the home rate row need many re-runs, so they run after typing stops, a few at a time.
+  var tipJob = 0;
+  function startTips(r, vals) {
+    var job = ++tipJob;
+    setTimeout(function () {
+      if (job !== tipJob) return;
+      if (r.catId === 'home') renderRateRow(DE.rateRow(vals, r.v.rate));
+      var plan = DE.tipPlan(r.catId, vals), i = 0, found = [], done = {};
+      (function chunk() {
+        if (job !== tipJob) return;
+        var t0 = Date.now();
+        while (i < plan.length && Date.now() - t0 < 40) {
+          var c = plan[i++];
+          if (done[c.id + c.dir]) continue;
+          var hit = DE.tipCheck(r.catId, vals, c, r.verdictText.word);
+          if (hit) { done[c.id + c.dir] = 1; found.push(hit); }
+        }
+        if (i < plan.length) { setTimeout(chunk, 0); return; }
+        var ul = $('flipList'); if (!ul) return;
+        var w = ul.querySelector('.tipwait'); if (w) w.remove();
+        DE.tipPick(found, r.verdict).forEach(function (h) { if (r.flips.indexOf(h.text) < 0) { r.flips.push(h.text); ul.append(el('li', null, h.text)); } });
+        if (!r.flips.length) ul.append(el('li', null, 'Nothing obvious: the answer holds across changes of up to 40% in your main numbers.'));
+      })();
+    }, 350);
+  }
+  function renderRateRow(rows) {
+    var box = $('rateRow'); if (!box) return;
+    box.replaceChildren(el('b', null, 'If the interest rate were different'));
+    var g = el('div', 'rategrid');
+    rows.forEach(function (x) {
+      var c = el('div', 'ratecell' + (x.label === 'As entered' ? ' now' : ''));
+      var lab = x.label === 'As entered' ? 'Yours' : x.label === '1 point lower' ? '1 pt lower' : '1 pt higher';
+      c.append(el('small', null, lab + ', ' + DE.fmt.pct(x.rate, 2)), el('div', 'ratemoney', DE.fmt.money(x.monthly) + '/mo'), el('span', 'stamp sm ' + x.verdict, x.word));
+      g.append(c);
+    });
+    box.append(g); box.hidden = false;
   }
 
   // ------------------------------------------------------------ copy / save
@@ -3901,6 +4070,6 @@ window.DE_PRESETS = [];</script>
 </script>
 
 <script>if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
-<!-- build d69100d0bd -->
+<!-- build 17729b6a4a -->
 </body>
 </html>
